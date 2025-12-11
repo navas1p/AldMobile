@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dewater Flow Mobile App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #005c97;
+            --secondary: #003055;
+            --accent: #00d2ff;
+            --success: #2ecc71;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #757575;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden; /* Prevent body scroll, handle inside app-container */
+        }
+
+        /* Phone Container (Desktop View simulation) */
+        .app-container {
+            width: 100%;
+            max-width: 414px; /* iPhone Max width */
+            background-color: var(--bg);
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            padding-top: 20px; /* Status bar space */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 80px; /* Space for bottom nav */
+            position: relative;
+        }
+
+        /* Sections (Screens) */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- DASHBOARD STYLES --- */
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,92,151,0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.8rem; color: var(--text-sub); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            background: white;
+            border: none;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .menu-btn:active { transform: scale(0.98); }
+        .menu-btn i { font-size: 1.8rem; color: var(--primary); }
+        .menu-btn span { font-weight: 500; color: var(--text-main); font-size: 0.9rem; }
+
+        /* --- FORM STYLES (Common) --- */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.9rem; color: var(--text-main); }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .form-input:focus { border-color: var(--primary); }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-photo {
+            border: 2px dashed var(--primary);
+            background: rgba(0,92,151,0.05);
+            color: var(--primary);
+            width: 100%;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- QR SCANNER MOCKUP --- */
+        .scanner-viewport {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .scanner-line {
+            width: 80%;
+            height: 2px;
+            background: red;
+            box-shadow: 0 0 10px red;
+            animation: scan 2s infinite linear;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-100px); }
+            100% { transform: translateY(100px); }
+        }
+
+        /* --- SAFETY CHECKLIST --- */
+        .checklist-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border);
+        }
+        .checklist-item input[type="checkbox"] {
+            transform: scale(1.5);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            padding-bottom: 20px; /* Safe area for modern phones */
+            z-index: 20;
+        }
+
+        .nav-item {
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #999;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 1.4rem; }
+
+        /* Notification Toast */
+        .toast {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            width: max-content;
+        }
+        .toast.show { opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <button class="header-btn" onclick="goHome()"><i class="fa-solid fa-arrow-left" id="back-btn" style="opacity:0"></i></button>
+            <h1 id="page-title">Dashboard</h1>
+            <button class="header-btn"><i class="fa-solid fa-bell"></i></button>
+        </header>
+
+        <main>
+            <div id="screen-dashboard" class="screen active">
+                <div class="welcome-card">
+                    <h2>Hello, Ahmed</h2>
+                    <p style="opacity: 0.9; margin-top:5px; font-size:0.9rem;">Site: Downtown Dewatering Project</p>
+                    <div style="margin-top: 15px; font-size: 0.85rem; display:flex; align-items:center; gap:5px;">
+                        <i class="fa-solid fa-wifi"></i> Online | GPS Active
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-val">12</div>
+                        <div class="stat-label">Pumps Active</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" style="color:var(--success)">8h</div>
+                        <div class="stat-label">Logged Today</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom:15px; font-size:1rem;">Quick Actions</h3>
+                <div class="menu-grid">
+                    <button class="menu-btn" onclick="navTo('screen-inspection', 'Site Inspection')">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>Inspection</span>
+                    </button>
+                    <button class="menu-btn" onclick="navTo('screen-equipment', 'Scan Equipment')">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Track Asset</span>
+                    </button>
+                    <button class="menu-btn" onclick="navTo('screen-timesheet', 'My Timesheet')">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Timesheet</span>
+                    </button>
+                    <button class="menu-btn" onclick="navTo('screen-safety', 'Safety Check')">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>HSE Safety</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="screen-inspection" class="screen">
+                <div class="form-group">
+                    <label class="form-label">Zone / Location</label>
+                    <select class="form-select">
+                        <option>Sector A - North</option>
+                        <option>Sector B - South</option>
+                        <option>Discharge Point 1</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Water Level (Meters)</label>
+                    <input type="number" class="form-input" placeholder="e.g. 2.5">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Site Photo</label>
+                    <button class="btn-photo" onclick="simulatePhoto()">
+                        <i class="fa-solid fa-camera" style="font-size:2rem;"></i>
+                        <span>Tap to Capture</span>
+                        <span id="photo-status" style="font-size:0.8rem; color:#888;">No photo taken</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observations</label>
+                    <textarea class="form-input" rows="3" placeholder="Notes on turbidity, leaks, etc."></textarea>
+                </div>
+
+                <button class="btn-primary" onclick="submitForm('Inspection Saved!')">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Report
+                </button>
+            </div>
+
+            <div id="screen-equipment" class="screen">
+                <div class="scanner-viewport">
+                    <i class="fa-solid fa-camera" style="color:white; opacity:0.3; font-size:4rem;"></i>
+                    <div style="position:absolute; color:white; font-size:0.9rem; bottom:20px;">Align QR Code within frame</div>
+                    <div class="scanner-line"></div>
+                </div>
+
+                <div style="text-align:center; margin-bottom:20px;">
+                    <p style="color:#666; font-size:0.9rem;">Or enter Asset ID manually:</p>
+                </div>
+
+                <div class="form-group" style="display:flex; gap:10px;">
+                    <input type="text" class="form-input" placeholder="Asset ID (e.g. P-402)">
+                    <button class="btn-primary" style="width:auto;" onclick="submitForm('Asset Found: Pump P-402')">Go</button>
+                </div>
+
+                <div style="background:white; padding:15px; border-radius:12px; border:1px solid var(--border);">
+                    <h4 style="margin:0 0 10px 0;">Recent Scans</h4>
+                    <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding:8px 0; border-bottom:1px solid #eee;">
+                        <span><i class="fa-solid fa-pump-medical"></i> Pump #305</span>
+                        <span style="color:green;">Moved to Site B</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding:8px 0;">
+                        <span><i class="fa-solid fa-plug"></i> Generator #09</span>
+                        <span style="color:orange;">Maintenance</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-timesheet" class="screen">
+                <div style="text-align:center; padding:30px 0;">
+                    <div style="font-size:3rem; font-weight:700; color:var(--text-main);">08:42</div>
+                    <div style="color:var(--text-sub);">Thursday, 12 Oct</div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:30px;">
+                    <button class="btn-primary" style="background:#2ecc71; flex-direction:column;" onclick="submitForm('Clocked IN at 08:42')">
+                        <i class="fa-solid fa-play" style="font-size:1.5rem;"></i>
+                        <span>Clock In</span>
+                    </button>
+                    <button class="btn-primary" style="background:#e74c3c; flex-direction:column;" onclick="submitForm('Clocked OUT')">
+                        <i class="fa-solid fa-stop" style="font-size:1.5rem;"></i>
+                        <span>Clock Out</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Today's Activity Log</label>
+                    <div class="form-input" style="background:white; height:100px;">
+                        <div style="font-size:0.85rem; margin-bottom:5px;"><strong>08:00 AM:</strong> Arrived at Site A</div>
+                        <div style="font-size:0.85rem; margin-bottom:5px;"><strong>08:15 AM:</strong> Safety Briefing</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-safety" class="screen">
+                <div style="background:#fff3cd; color:#856404; padding:10px; border-radius:8px; font-size:0.9rem; margin-bottom:20px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Ensure PPE is worn before starting this checklist.
+                </div>
+
+                <form onsubmit="event.preventDefault(); submitForm('Safety Checklist Logged');">
+                    <div class="checklist-item">
+                        <input type="checkbox" id="safe1">
+                        <label for="safe1">Helmet & Safety Shoes worn</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="safe2">
+                        <label for="safe2">Work area clear of hazards</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="safe3">
+                        <label for="safe3">Electrical cables secured</label>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" id="safe4">
+                        <label for="safe4">Emergency exits accessible</label>
+                    </div>
+
+                    <div class="form-group" style="margin-top:20px;">
+                        <label class="form-label">Report Incident (Optional)</label>
+                        <button class="btn-photo" style="padding:15px; margin-bottom:10px;">
+                            <i class="fa-solid fa-camera"></i> Photo of hazard
+                        </button>
+                    </div>
+
+                    <button class="btn-primary">Submit Checklist</button>
+                </form>
+            </div>
+
+        </main>
+
+        <div id="toast" class="toast">Action Successful</div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="goHome()">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navTo('screen-equipment', 'Scan')">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Scan</span>
+            </button>
+            <button class="nav-item" onclick="navTo('screen-inspection', 'Tasks')">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Tasks</span>
+            </button>
+            <button class="nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        // Navigation Logic
+        function navTo(screenId, title) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update Header
+            document.getElementById('page-title').textContent = title;
+            document.getElementById('back-btn').style.opacity = '1';
+        }
+
+        function goHome() {
+            navTo('screen-dashboard', 'Dashboard');
+            document.getElementById('back-btn').style.opacity = '0';
+            
+            // Reset Nav styling
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelector('.nav-item:first-child').classList.add('active');
+        }
+
+        // Interaction Simulation
+        function submitForm(message) {
+            // Show toast
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                goHome(); // Return to dashboard after success
+            }, 2000);
+        }
+
+        function simulatePhoto() {
+            const status = document.getElementById('photo-status');
+            status.textContent = "IMG_20251012.jpg attached";
+            status.style.color = "var(--success)";
+            status.style.fontWeight = "bold";
+        }
+    </script>
+</body>
+</html>
